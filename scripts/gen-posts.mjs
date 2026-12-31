@@ -1,7 +1,12 @@
 // 自动扫描 docs/posts 下的文章，生成文章列表页和侧边栏数据
-// 以后写文章只需要在 docs/posts 新建一个 .md 文件，不用再手动改菜单和列表
+// 写文章只需要在 docs/posts 新建一个 .md 文件即可：
+//   - 文件名不用带日期（带日期也行，会优先用文件名里的日期）
+//   - 不用写 frontmatter（写了 title/date 会优先使用）
+//   - 标题取 frontmatter.title → 正文第一个 # 标题 → 文件名
+//   - 日期取 frontmatter.date → 文件名日期前缀 → 该文件首次提交的日期（git）→ 文件修改时间
 import fs from 'node:fs'
 import path from 'node:path'
+import { execSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -9,10 +14,29 @@ const postsDir = path.join(root, 'docs', 'posts')
 const outJson = path.join(root, 'docs', '.vitepress', 'posts.json')
 const outIndex = path.join(postsDir, 'index.md')
 
+// 取文件在 git 中首次提交的日期，取不到返回空字符串
+function gitAddDate(absPath) {
+  try {
+    const rel = path.relative(root, absPath).replace(/\\/g, '/')
+    const out = execSync(`git log --diff-filter=A --format=%as -- "${rel}"`, {
+      cwd: root,
+      stdio: ['ignore', 'pipe', 'ignore']
+    })
+      .toString()
+      .trim()
+      .split(/\r?\n/)
+      .filter(Boolean)
+    return out.length ? out[out.length - 1] : ''
+  } catch {
+    return ''
+  }
+}
+
 const files = fs.readdirSync(postsDir).filter((f) => f.endsWith('.md') && f !== 'index.md')
 
 const posts = files.map((file) => {
-  const raw = fs.readFileSync(path.join(postsDir, file), 'utf8')
+  const abs = path.join(postsDir, file)
+  const raw = fs.readFileSync(abs, 'utf8').replace(/^\uFEFF/, '')
   const fm = raw.match(/^---\s*([\s\S]*?)---/)
   const meta = {}
   if (fm) {
@@ -24,12 +48,16 @@ const posts = files.map((file) => {
   const name = file.replace(/\.md$/, '')
   const dateMatch = name.match(/^(\d{4}-\d{2}-\d{2})/)
   const heading = raw.match(/^#\s+(.+)$/m)
-  const date = meta.date || (dateMatch ? dateMatch[1] : fs.statSync(path.join(postsDir, file)).mtime.toISOString().slice(0, 10))
-  const title = meta.title || (heading ? heading[1].trim() : name)
+  const date =
+    meta.date ||
+    (dateMatch ? dateMatch[1] : '') ||
+    gitAddDate(abs) ||
+    fs.statSync(abs).mtime.toISOString().slice(0, 10)
+  const title = meta.title || (heading ? heading[1].trim() : name.replace(/^\d{4}-\d{2}-\d{2}-?/, '') || name)
   return { file: name, date, title }
 })
 
-posts.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
+posts.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.title.localeCompare(b.title)))
 
 fs.writeFileSync(
   outJson,
