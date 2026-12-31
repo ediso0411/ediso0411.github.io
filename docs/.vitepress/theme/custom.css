@@ -1,0 +1,16 @@
+/* 与主项目一致的绿色主题 */
+:root {
+  --vp-c-brand-1: #10a35a;
+  --vp-c-brand-2: #0e9150;
+  --vp-c-brand-3: #12a150;
+  --vp-c-brand-soft: rgba(16, 163, 90, 0.14);
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: linear-gradient(120deg, #10a35a 30%, #4cc38a);
+}
+
+.dark {
+  --vp-c-brand-1: #3fbf85;
+  --vp-c-brand-2: #2fae75;
+  --vp-c-brand-3: #10a35a;
+  --vp-c-brand-soft: rgba(63, 191, 133, 0.16);
+}
