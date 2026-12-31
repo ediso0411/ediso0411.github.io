@@ -20,6 +20,7 @@ export default defineConfig({
     nav: [
       { text: '首页', link: '/' },
       { text: '文章', link: '/posts/' },
+      { text: '随笔', link: '/issues' },
       { text: '写文章', link: '/write' },
       { text: '关于', link: '/about' }
     ],

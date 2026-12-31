@@ -8,6 +8,7 @@
     "docs:preview": "vitepress preview docs"
   },
   "devDependencies": {
+    "marked": "^18.4.5",
     "vitepress": "^1.6.4"
   }
 }
