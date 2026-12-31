@@ -1,0 +1,54 @@
+// 自动扫描 docs/posts 下的文章，生成文章列表页和侧边栏数据
+// 以后写文章只需要在 docs/posts 新建一个 .md 文件，不用再手动改菜单和列表
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const postsDir = path.join(root, 'docs', 'posts')
+const outJson = path.join(root, 'docs', '.vitepress', 'posts.json')
+const outIndex = path.join(postsDir, 'index.md')
+
+const files = fs.readdirSync(postsDir).filter((f) => f.endsWith('.md') && f !== 'index.md')
+
+const posts = files.map((file) => {
+  const raw = fs.readFileSync(path.join(postsDir, file), 'utf8')
+  const fm = raw.match(/^---\s*([\s\S]*?)---/)
+  const meta = {}
+  if (fm) {
+    for (const line of fm[1].split(/\r?\n/)) {
+      const m = line.match(/^\s*([A-Za-z_]+)\s*:\s*(.+?)\s*$/)
+      if (m) meta[m[1]] = m[2].replace(/^['"]|['"]$/g, '')
+    }
+  }
+  const name = file.replace(/\.md$/, '')
+  const dateMatch = name.match(/^(\d{4}-\d{2}-\d{2})/)
+  const heading = raw.match(/^#\s+(.+)$/m)
+  const date = meta.date || (dateMatch ? dateMatch[1] : fs.statSync(path.join(postsDir, file)).mtime.toISOString().slice(0, 10))
+  const title = meta.title || (heading ? heading[1].trim() : name)
+  return { file: name, date, title }
+})
+
+posts.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
+
+fs.writeFileSync(
+  outJson,
+  JSON.stringify(
+    posts.map((p) => ({ text: p.title, link: `/posts/${p.file}`, date: p.date })),
+    null,
+    2
+  ) + '\n',
+  'utf8'
+)
+
+const rows = posts.map((p) => `| ${p.date} | [${p.title}](/posts/${p.file}) |`).join('\n')
+const indexMd = `# 文章列表
+
+> 本页由脚本自动生成：只需在 \`docs/posts/\` 下新建 \`.md\` 文章，菜单和本列表会自动更新。
+
+| 日期 | 文章 |
+| --- | --- |
+${rows}
+`
+fs.writeFileSync(outIndex, indexMd, 'utf8')
+console.log(`[gen-posts] 共 ${posts.length} 篇文章，已生成 posts.json 与文章列表`)

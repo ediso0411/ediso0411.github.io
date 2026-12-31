@@ -1,4 +1,11 @@
 import { defineConfig } from 'vitepress'
+import fs from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import path from 'node:path'
+
+// 自动读取 scripts/gen-posts.mjs 生成的文章列表，新增文章后菜单会自动出现
+const postsJson = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'posts.json')
+const posts = fs.existsSync(postsJson) ? JSON.parse(fs.readFileSync(postsJson, 'utf8')) : []
 
 export default defineConfig({
   lang: 'zh-CN',
@@ -21,7 +28,7 @@ export default defineConfig({
           text: '文章',
           items: [
             { text: '文章列表', link: '/posts/' },
-            { text: '博客开张：用 VitePress + GitHub Pages 搭建个人博客', link: '/posts/2026-12-31-hello-world' }
+            ...posts.map((p) => ({ text: p.text, link: p.link }))
           ]
         }
       ]
