@@ -17,41 +17,32 @@ blog
     ├── index.md                   # 首页
     ├── about.md                   # 关于我
     └── posts/
-        ├── index.md               # 文章列表（新文章记得在这里加一行链接）
+        ├── index.md               # 文章列表（脚本自动生成，不用手动改）
         └── 2026-12-31-hello-world.md
 ```
 
-## 写一篇新文章
+## 写一篇新文章（超简单）
 
-1. 在 `docs/posts/` 下新建文件，命名建议 `YYYY-MM-DD-英文短标题.md`
-2. 开头写 frontmatter，正文用 Markdown：
+1. 在 `docs/posts/` 下新建一个 `.md` 文件，文件名随意，例如 `我的学习笔记.md`
+2. 正文用 Markdown 写，**开头写一个 `# 标题` 就行**，不需要写日期和 frontmatter：
 
 ```md
----
-title: 文章标题
-date: 2026-01-01
----
-
-# 文章标题
+# 我的学习笔记
 
 正文……
 ```
 
-3. 在 `docs/.vitepress/config.mjs` 的 `sidebar` 里把新文章加进菜单，并在 `docs/posts/index.md` 的列表里加一行链接
-4. 本地预览（可选）：
-
-```bash
-npm install          # 首次
-npm run docs:dev     # 打开 http://localhost:5173 实时预览
-```
-
-5. 提交并推送，GitHub Actions 会自动发布：
+3. 提交并推送，GitHub Actions 会自动发布（菜单、文章列表、日期全自动生成）：
 
 ```bash
 git add .
-git commit -m "post: 新增文章 xxx"
+git commit -m "post: 新增文章 我的学习笔记"
 git push
 ```
+
+> 自动规则：标题取 `# 标题`（或 frontmatter 的 `title`，都没有就用文件名）；日期取 frontmatter 的 `date` → 文件名里的 `YYYY-MM-DD` 前缀 → 该文件首次提交的日期。
+> 想手动指定也可以在开头加 frontmatter：`---` 换行 `title: 标题` 换行 `date: 2026-01-01` 换行 `---`。
+> 本地预览（可选）：`npm run docs:dev`，打开 http://localhost:5174 。
 
 ## 首次部署（只需做一次）
 
