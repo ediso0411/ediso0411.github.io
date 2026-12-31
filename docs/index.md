@@ -2,7 +2,7 @@
 layout: home
 
 hero:
-  name: Banana 的博客
+  name: Edison 的博客
   text: 记录学习与项目成长
   tagline: 学习笔记 · 项目复盘 · 技术总结
   actions:

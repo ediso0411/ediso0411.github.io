@@ -2,7 +2,7 @@ import { defineConfig } from 'vitepress'
 
 export default defineConfig({
   lang: 'zh-CN',
-  title: 'Banana 的博客',
+  title: 'Edison 的博客',
   description: '记录学习、项目与成长',
   cleanUrls: true,
   lastUpdated: true,
@@ -45,7 +45,7 @@ export default defineConfig({
     },
     footer: {
       message: '记录学习与成长',
-      copyright: 'Copyright © 2026 ediso0411'
+      copyright: 'Copyright © 2026 Edison'
     }
   }
 })

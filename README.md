@@ -1,4 +1,4 @@
-# Banana 的博客（VitePress + GitHub Pages）
+# Edison 的博客（VitePress + GitHub Pages）
 
 基于 [VitePress](https://vitepress.dev/zh/) 的个人博客，推送到 GitHub 后由 GitHub Actions 自动构建并发布到 GitHub Pages。
 
